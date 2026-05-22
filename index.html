@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfil de Drivers — Ciudata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --verde: #C8D400;
+  --gris: #4D6367;
+  --negro: #111111;
+  --blanco: #FAFAF8;
+  --borde: rgba(77,99,103,0.18);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--negro); color: var(--blanco); min-height: 100vh; overflow-x: hidden; }
+.bg-grid { position: fixed; inset: 0; background-image: linear-gradient(rgba(200,212,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(200,212,0,0.04) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; z-index: 0; }
+.bg-glow { position: fixed; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(200,212,0,0.07) 0%, transparent 70%); top: -200px; right: -200px; pointer-events: none; z-index: 0; }
+.wrapper { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 3rem; padding-bottom: 1.5rem; border-bottom: 0.5px solid var(--borde); }
+.logo-mark { width: 36px; height: 36px; background: var(--verde); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.logo-text { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--blanco); letter-spacing: 0.04em; }
+.logo-sub { font-size: 11px; color: var(--gris); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 1px; }
+.step { display: none; }
+.step.active { display: block; animation: fadeUp 0.35s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.step-eyebrow { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--verde); margin-bottom: 10px; }
+.step-title { font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1.2; color: var(--blanco); margin-bottom: 10px; }
+.step-desc { font-size: 14px; color: rgba(250,250,248,0.55); line-height: 1.7; margin-bottom: 2rem; }
+.progress-track { height: 2px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-bottom: 2rem; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--verde); border-radius: 2px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+.selection-status { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.status-text { font-size: 13px; color: rgba(250,250,248,0.5); }
+.count-pill { background: rgba(200,212,0,0.12); color: var(--verde); font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 20px; border: 0.5px solid rgba(200,212,0,0.25); }
+.drivers-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+@media (max-width: 480px) { .drivers-grid { grid-template-columns: 1fr; } }
+.driver-card { background: rgba(255,255,255,0.03); border: 0.5px solid var(--borde); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: flex-start; gap: 12px; position: relative; user-select: none; }
+.driver-card:hover { background: rgba(255,255,255,0.06); border-color: rgba(200,212,0,0.3); transform: translateY(-1px); }
+.driver-card.selected { background: rgba(200,212,0,0.08); border-color: rgba(200,212,0,0.5); }
+.driver-icon { font-size: 24px; line-height: 1; flex-shrink: 0; }
+.driver-name { font-size: 14px; font-weight: 500; color: var(--blanco); margin-bottom: 4px; transition: color 0.2s; }
+.driver-card.selected .driver-name { color: var(--verde); }
+.driver-desc { font-size: 12px; color: rgba(250,250,248,0.45); line-height: 1.5; }
+.rank-badge { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--verde); color: var(--negro); font-size: 11px; font-weight: 500; display: none; align-items: center; justify-content: center; }
+.driver-card.selected .rank-badge { display: flex; }
+.cta-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.5rem; }
+.btn-primary { background: var(--verde); color: var(--negro); border: none; border-radius: var(--radius-sm); padding: 11px 24px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; }
+.btn-primary:disabled { opacity: 0.25; cursor: not-allowed; }
+.btn-primary:not(:disabled):hover { background: #d4e000; transform: translateY(-1px); }
+.btn-ghost { background: transparent; border: 0.5px solid var(--borde); border-radius: var(--radius-sm); padding: 11px 20px; font-size: 14px; color: rgba(250,250,248,0.5); font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; }
+.btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--blanco); }
+.hint-box { background: rgba(255,255,255,0.04); border: 0.5px solid var(--borde); border-radius: var(--radius-sm); padding: 12px 16px; font-size: 13px; color: rgba(250,250,248,0.5); line-height: 1.6; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; }
+.rank-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+.rank-row { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,0.03); border: 0.5px solid var(--borde); border-radius: var(--radius-sm); padding: 14px 16px; cursor: grab; transition: all 0.2s; }
+.rank-row:active { cursor: grabbing; }
+.rank-row.dragging { opacity: 0.4; }
+.rank-row.drag-over { border-color: var(--verde); background: rgba(200,212,0,0.06); }
+.rank-number { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+.rank-row:nth-child(1) .rank-number { background: var(--verde); color: var(--negro); }
+.rank-row:nth-child(2) .rank-number { background: rgba(200,212,0,0.3); color: var(--verde); }
+.rank-row:nth-child(3) .rank-number { background: rgba(200,212,0,0.12); color: rgba(200,212,0,0.7); }
+.rank-row:nth-child(n+4) .rank-number { background: rgba(255,255,255,0.06); color: rgba(250,250,248,0.4); }
+.rank-info { flex: 1; }
+.rank-name { font-size: 14px; font-weight: 500; color: var(--blanco); }
+.rank-subdesc { font-size: 12px; color: rgba(250,250,248,0.4); margin-top: 2px; }
+.drag-handle { color: rgba(250,250,248,0.2); font-size: 18px; }
+.top3-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+.result-card { border-radius: var(--radius); padding: 20px 22px; border: 0.5px solid var(--borde); }
+.result-card.pos-1 { background: rgba(200,212,0,0.07); border-color: rgba(200,212,0,0.3); }
+.result-card.pos-2 { background: rgba(255,255,255,0.03); }
+.result-card.pos-3 { background: rgba(255,255,255,0.03); }
+.result-pos-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+.pos-1 .result-pos-label { color: var(--verde); }
+.pos-2 .result-pos-label, .pos-3 .result-pos-label { color: rgba(250,250,248,0.4); }
+.result-driver-name { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; color: var(--blanco); }
+.pos-1 .result-driver-name { color: var(--verde); }
+.result-driver-full { font-size: 13px; line-height: 1.7; color: rgba(250,250,248,0.6); margin-bottom: 12px; }
+.result-insight-box { background: rgba(255,255,255,0.05); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; line-height: 1.6; color: rgba(250,250,248,0.7); }
+.pos-1 .result-insight-box { background: rgba(200,212,0,0.1); color: rgba(200,212,0,0.85); }
+.tension-tag { margin-top: 8px; font-size: 11px; color: rgba(250,250,248,0.35); font-style: italic; }
+.combo-card { background: rgba(255,255,255,0.03); border: 0.5px solid var(--borde); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 1.5rem; }
+.combo-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(250,250,248,0.35); margin-bottom: 8px; }
+.combo-title { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--blanco); margin-bottom: 10px; }
+.combo-text { font-size: 13px; line-height: 1.7; color: rgba(250,250,248,0.6); }
+.share-bar { background: rgba(200,212,0,0.06); border: 0.5px solid rgba(200,212,0,0.2); border-radius: var(--radius); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; }
+.share-text { font-size: 13px; color: rgba(200,212,0,0.7); flex: 1; }
+.btn-share { background: var(--verde); color: var(--negro); border: none; border-radius: var(--radius-sm); padding: 9px 18px; font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.btn-share:hover { background: #d4e000; }
+.btn-restart { background: transparent; border: 0.5px solid var(--borde); border-radius: var(--radius-sm); padding: 9px 18px; font-size: 13px; color: rgba(250,250,248,0.4); font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; display: block; width: 100%; text-align: center; margin-top: 0.5rem; }
+.btn-restart:hover { color: var(--blanco); border-color: rgba(255,255,255,0.2); }
+.toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--verde); color: var(--negro); font-size: 13px; font-weight: 500; padding: 10px 20px; border-radius: 30px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 100; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 0.5px solid var(--borde); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.footer-note { font-size: 11px; color: rgba(250,250,248,0.2); }
+.footer-brand { font-size: 11px; color: rgba(200,212,0,0.4); letter-spacing: 0.06em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="wrapper">
+  <header>
+    <div class="logo-mark" aria-hidden="true">⚡</div>
+    <div>
+      <div class="logo-text">CIUDATA</div>
+      <div class="logo-sub">Perfil de motivadores · Team Building</div>
+    </div>
+  </header>
+  <main>
+    <div id="step1" class="step active">
+      <div class="step-eyebrow">Paso 1 de 3</div>
+      <h1 class="step-title">¿Qué te mueve en el trabajo?</h1>
+      <p class="step-desc">Selecciona los <strong style="font-weight:500;color:var(--blanco)">5 drivers</strong> que mejor describen lo que te motiva. No pienses demasiado — elige los que resuenen con más fuerza.</p>
+      <div class="progress-track"><div class="progress-fill" style="width:33%"></div></div>
+      <div class="selection-status">
+        <span class="status-text">Seleccionados</span>
+        <span class="count-pill" id="count-label">0 / 5</span>
+      </div>
+      <div class="drivers-grid" id="drivers-grid"></div>
+      <div class="cta-row">
+        <button class="btn-primary" id="btn-next1" disabled onclick="goToStep2()">Ordenar mis drivers →</button>
+      </div>
+    </div>
+    <div id="step2" class="step">
+      <div class="step-eyebrow">Paso 2 de 3</div>
+      <h1 class="step-title">Ordénalos por importancia</h1>
+      <p class="step-desc">Arrastra los drivers del más al menos importante. Tu <strong style="font-weight:500;color:var(--blanco)">#1</strong> es tu motivador más profundo.</p>
+      <div class="progress-track"><div class="progress-fill" style="width:66%"></div></div>
+      <div class="hint-box">
+        <i class="ti ti-arrows-up-down" aria-hidden="true" style="font-size:16px;flex-shrink:0"></i>
+        Arrastra cada fila para reordenar. Funciona también en móvil.
+      </div>
+      <div class="rank-list" id="rank-list"></div>
+      <div class="cta-row">
+        <button class="btn-ghost" onclick="goToStep1()">← Volver</button>
+        <button class="btn-primary" onclick="goToStep3()">Ver mi perfil →</button>
+      </div>
+    </div>
+    <div id="step3" class="step">
+      <div class="step-eyebrow">Tu perfil</div>
+      <h1 class="step-title">Tus motivadores principales</h1>
+      <p class="step-desc" style="margin-bottom:1.5rem">Basado en la teoría de los 16 Deseos Básicos de Steven Reiss. Tu top 3 revela los drivers más profundos de tu energía en el trabajo.</p>
+      <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="top3-stack" id="top3-grid"></div>
+      <div class="combo-card" id="combo-box"></div>
+      <div class="share-bar">
+        <span class="share-text">Comparte tu perfil con el equipo de Ciudata</span>
+        <button class="btn-share" onclick="copyResult()">Copiar resultado</button>
+      </div>
+      <button class="btn-restart" onclick="restart()">↩ Volver a empezar</button>
+    </div>
+  </main>
+  <footer>
+    <span class="footer-note">Steven Reiss — 16 Basic Desires Theory · Ohio State University, 2000</span>
+    <span class="footer-brand">ciudata.io</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DRIVERS=[{id:"aceptacion",name:"Aceptación",icon:"🧑‍🦳",desc:"Las personas a mi alrededor aprueban lo que hago y quién soy",full:"Necesitas sentir que tu entorno te valida y reconoce. Trabajas mejor cuando hay retroalimentación positiva y pertenencia al grupo.",insight:"En un equipo, tu bienestar depende en parte del clima emocional. Necesitas que el reconocimiento sea explícito, no implícito.",tension:"Puedes evitar el conflicto para no perder aprobación, incluso cuando es necesario disentir."},{id:"curiosidad",name:"Curiosidad",icon:"🔍",desc:"Tengo muchas cosas para investigar y sobre las cuales pensar",full:"Eres movido por el aprendizaje y la exploración intelectual. Los problemas complejos te energizan, la rutina te aburre.",insight:"Necesitas trabajo que tenga variedad y profundidad. La repetición sin desafío es tu mayor fuente de desmotivación.",tension:"Puedes perderte en el análisis y demorar decisiones cuando el ambiente exige velocidad."},{id:"meta",name:"Meta",icon:"⛰️",desc:"Mi propósito en la vida se refleja en el trabajo que hago",full:"Tu trabajo necesita tener sentido más allá de la tarea. Eres impulsado por misión, impacto y trascendencia.",insight:"Cuando entiendes el 'para qué' detrás de cada tarea, tu energía se multiplica. Sin propósito claro, te desconectas.",tension:"Puedes frustrarte con tareas operativas que no ves conectadas al objetivo mayor."},{id:"estatus",name:"Estatus",icon:"🏆",desc:"Mi posición es buena y reconocida por la gente que trabaja conmigo",full:"El reconocimiento de tu rol y tu expertise por parte de los demás es una fuente genuina de motivación.",insight:"Tu desempeño mejora cuando tu contribución es visible y reconocida. Los logros anónimos te cuestan más.",tension:"Puedes interpretar la falta de reconocimiento como falta de valoración, incluso si no es la intención."},{id:"libertad",name:"Libertad",icon:"🕊️",desc:"Soy independiente de otros con mi propio trabajo y responsabilidades",full:"La autonomía no es un beneficio para ti — es una necesidad. Trabajas mejor cuando defines tus propios métodos y tiempos.",insight:"El micromanagement te drena más que a la mayoría. Necesitas espacios de decisión propios para dar lo mejor.",tension:"En equipos con alta interdependencia, tu necesidad de autonomía puede crear fricción con procesos colaborativos."},{id:"honra",name:"Honra",icon:"🎖️",desc:"Me siento orgulloso de que mis valores personales se reflejen en cómo trabajo",full:"Tu integridad no es negociable. La coherencia entre lo que crees y lo que haces es una fuente profunda de satisfacción.",insight:"Cuando los valores del equipo chocan con los tuyos, la motivación cae bruscamente.",tension:"Puedes ser inflexible en situaciones que requieren pragmatismo o adaptación a contextos distintos."},{id:"orden",name:"Orden",icon:"🧱",desc:"Hay suficientes reglas y políticas para un entorno estable",full:"La claridad estructural es un habilitador para ti. Los procesos definidos, los roles claros y las rutinas estables te dan seguridad para operar bien.",insight:"La ambigüedad crónica te genera estrés real. Necesitas acuerdos explícitos para funcionar en tu mejor versión.",tension:"En entornos de alta incertidumbre — como una startup — puedes sentir ansiedad si no hay marcos mínimos de referencia."},{id:"maestria",name:"Maestría",icon:"♟️",desc:"Mi trabajo desafía mis competencias pero aún está dentro de mis capacidades",full:"Eres impulsado por el desarrollo de habilidades y la excelencia en lo que haces. El crecimiento continuo es tu combustible.",insight:"Necesitas sentir que estás mejorando. Las tareas demasiado fáciles te aburren; las imposibles te frustran.",tension:"Puedes invertir más tiempo del necesario en perfeccionar algo cuando el equipo necesita velocidad."},{id:"poder",name:"Poder",icon:"🤝",desc:"Hay suficiente espacio para que yo influya en lo que ocurre a mi alrededor",full:"Necesitas tener influencia real sobre las decisiones que te afectan. No es sobre control — es sobre agencia.",insight:"Tu motivación sube cuando tienes voz en las decisiones. Cuando sientes que las cosas ocurren sin ti, el compromiso baja.",tension:"En estructuras con poca delegación, puede generarse frustración si no hay canales claros de influencia."},{id:"relaciones",name:"Relaciones",icon:"💬",desc:"Tengo buenas relaciones sociales con la gente de mi trabajo",full:"El vínculo con las personas con quienes trabajas es parte esencial de tu motivación. Un equipo con buen clima no es un extra — es una condición.",insight:"Tu bienestar en el trabajo está estrechamente ligado a la calidad de los vínculos. Un ambiente tenso te afecta más que a otros.",tension:"Puedes priorizar la armonía del grupo sobre decisiones difíciles pero necesarias."}];
+const COMBOS={"aceptacion-meta":"Buscas impacto visible y reconocido. Necesitas que tu contribución al propósito mayor sea explícita para los demás.","aceptacion-estatus":"El reconocimiento externo es central para ti. Eres altamente efectivo en roles donde tu expertise es visible y valorado.","aceptacion-relaciones":"Tu energía florece en ambientes de alta cohesión emocional. Eres el tipo de persona que eleva el clima de un equipo.","curiosidad-maestria":"Eres un aprendiz profundo. Necesitas trabajo que te permita ir a fondo, no solo tocar la superficie.","curiosidad-libertad":"Eres un explorador autónomo. Sobresales cuando tienes espacio para investigar y decidir tu propio camino.","curiosidad-meta":"La exploración con propósito es tu zona óptima. Necesitas entender el por qué detrás de cada problema que resuelves.","meta-honra":"Eres impulsado por propósito e integridad. No puedes comprometer ninguno de los dos sin perder energía.","meta-poder":"Quieres cambiar las cosas y tienes la energía para hacerlo. Necesitas roles donde tu influencia se traduzca en impacto real.","meta-maestria":"La excelencia con propósito es tu motor. No te conformas con hacer bien las cosas — necesitas que importen.","libertad-maestria":"Eres un especialista autónomo. Necesitas espacio para desarrollar tu expertise a tu propio ritmo y método.","libertad-poder":"La combinación más fuerte de agencia. Necesitas tanto autonomía como influencia para operar en tu mejor versión.","honra-orden":"Eres el guardián de los estándares del equipo. Necesitas coherencia entre los valores declarados y los procesos reales.","orden-relaciones":"Un equipo bien coordinado y con buen vínculo es tu entorno ideal. La claridad y la calidez no son opuestos para ti.","maestria-estatus":"El reconocimiento de tu expertise es tu mayor motivador. Eres especialmente efectivo cuando tu seniority es visible.","poder-relaciones":"Tienes el perfil de quien lidera construyendo, no imponiendo. Tu influencia se ejerce a través del vínculo."};
+let selectedIds=[],rankedIds=[],dragSrc=null;
+function renderGrid(){const g=document.getElementById('drivers-grid');g.innerHTML='';DRIVERS.forEach(d=>{const rank=selectedIds.indexOf(d.id),isSel=rank!==-1;const c=document.createElement('div');c.className='driver-card'+(isSel?' selected':'');c.dataset.id=d.id;c.innerHTML=`<div class="driver-icon" aria-hidden="true">${d.icon}</div><div><div class="driver-name">${d.name}</div><div class="driver-desc">${d.desc}</div></div><div class="rank-badge">${isSel?rank+1:''}</div>`;c.addEventListener('click',()=>toggleDriver(d.id));g.appendChild(c);});}
+function toggleDriver(id){const idx=selectedIds.indexOf(id);if(idx!==-1)selectedIds.splice(idx,1);else{if(selectedIds.length>=5)return;selectedIds.push(id);}document.getElementById('count-label').textContent=selectedIds.length+' / 5';document.getElementById('btn-next1').disabled=selectedIds.length<5;renderGrid();}
+function goToStep2(){rankedIds=[...selectedIds];renderRankList();showStep('step2');}
+function renderRankList(){const list=document.getElementById('rank-list');list.innerHTML='';rankedIds.forEach((id,i)=>{const d=DRIVERS.find(x=>x.id===id);const row=document.createElement('div');row.className='rank-row';row.draggable=true;row.dataset.id=id;row.innerHTML=`<div class="rank-number">${i+1}</div><div class="rank-info"><div class="rank-name">${d.icon} ${d.name}</div><div class="rank-subdesc">${d.desc}</div></div><i class="ti ti-grip-vertical drag-handle" aria-hidden="true"></i>`;row.addEventListener('dragstart',e=>{dragSrc=row;row.classList.add('dragging');e.dataTransfer.effectAllowed='move';});row.addEventListener('dragend',()=>row.classList.remove('dragging'));row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('drag-over');});row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');if(dragSrc&&dragSrc!==row){const ids=[...document.querySelectorAll('#rank-list .rank-row')].map(r=>r.dataset.id);const fi=ids.indexOf(dragSrc.dataset.id),ti=ids.indexOf(row.dataset.id);rankedIds.splice(fi,1);rankedIds.splice(ti,0,dragSrc.dataset.id);renderRankList();}});row.addEventListener('touchstart',e=>{dragSrc=row;},{passive:true});row.addEventListener('touchmove',e=>{e.preventDefault();const y=e.touches[0].clientY;const els=[...document.querySelectorAll('#rank-list .rank-row')];const target=els.find(el=>{const r=el.getBoundingClientRect();return y>=r.top&&y<=r.bottom&&el!==dragSrc;});if(target){const ids=els.map(r=>r.dataset.id);const fi=ids.indexOf(dragSrc.dataset.id),ti=ids.indexOf(target.dataset.id);rankedIds.splice(fi,1);rankedIds.splice(ti,0,dragSrc.dataset.id);renderRankList();}},{passive:false});list.appendChild(row);});}
+function goToStep3(){const top3=rankedIds.slice(0,3);const grid=document.getElementById('top3-grid');grid.innerHTML='';const posL=['Driver principal','Segundo motivador','Tercer motivador'];const posC=['pos-1','pos-2','pos-3'];top3.forEach((id,i)=>{const d=DRIVERS.find(x=>x.id===id);const card=document.createElement('div');card.className=`result-card ${posC[i]}`;card.innerHTML=`<div class="result-pos-label">${posL[i]}</div><div class="result-driver-name">${d.icon} ${d.name}</div><div class="result-driver-full">${d.full}</div><div class="result-insight-box"><strong style="font-weight:500">En equipo:</strong> ${d.insight}</div><div class="tension-tag">Tensión potencial: ${d.tension}</div>`;grid.appendChild(card);});const combo=document.getElementById('combo-box');const k1=top3[0]+'-'+top3[1],k2=top3[1]+'-'+top3[0];const comboText=COMBOS[k1]||COMBOS[k2]||`La combinación de <strong style="font-weight:500">${DRIVERS.find(x=>x.id===top3[0]).name}</strong> y <strong style="font-weight:500">${DRIVERS.find(x=>x.id===top3[1]).name}</strong> define un perfil motivacional único que vale la pena explorar con el equipo.`;combo.innerHTML=`<div class="combo-label">Combinación dominante</div><div class="combo-title">${DRIVERS.find(x=>x.id===top3[0]).name} + ${DRIVERS.find(x=>x.id===top3[1]).name}</div><p class="combo-text">${comboText}</p>`;showStep('step3');}
+function showStep(id){document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function goToStep1(){showStep('step1');}
+function restart(){selectedIds=[];rankedIds=[];document.getElementById('count-label').textContent='0 / 5';document.getElementById('btn-next1').disabled=true;renderGrid();showStep('step1');}
+function copyResult(){const top3=rankedIds.slice(0,3).map((id,i)=>`#${i+1} ${DRIVERS.find(x=>x.id===id).name}`).join(' · ');const all5=rankedIds.map((id,i)=>`${i+1}. ${DRIVERS.find(x=>x.id===id).name}`).join(', ');const text=`Mis drivers de motivación (Ciudata Team Building)\n\nTop 3: ${top3}\n\nRanking completo: ${all5}\n\nMetodología: Steven Reiss — 16 Basic Desires Theory`;navigator.clipboard.writeText(text).then(()=>showToast('✓ Copiado al portapapeles')).catch(()=>showToast('Usa Ctrl+C para copiar'));}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+renderGrid();
+</script>
+</body>
+</html>
